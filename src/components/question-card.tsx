@@ -10,6 +10,8 @@ import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 import type { Question } from "@/types/database";
 
+type TiltRefType = React.ComponentRef<typeof motion.div>;
+
 type Props = {
   question: Question;
 };
@@ -34,7 +36,7 @@ function QuestionCardImpl({ question }: Props) {
 
   // 3D tilt：用 ref 直接寫 DOM，完全不經過 React render
   // 內層 wrapper 專門承載 tilt transform；外層 motion.article 負責 layout 動畫
-  const tiltRef = useRef<HTMLDivElement>(null);
+  const tiltRef = useRef<TiltRefType>(null);
   const rafIdRef = useRef<number | undefined>(undefined);
 
   // hydration 後才讀 sessionStorage，避免 SSR mismatch
@@ -99,12 +101,14 @@ function QuestionCardImpl({ question }: Props) {
       exit={{ opacity: 0, y: -8, scale: 0.96 }}
       transition={{ type: "spring", stiffness: 280, damping: 26 }}
     >
-      {/* 內層 wrapper 承載 ref-based 3D tilt
+      {/* 內層 wrapper 承載 ref-based 3D tilt + whileHover 動畫
           外層 motion.article 不放 mouse 監聽，避免 layout 動畫被 transform 覆寫 */}
-      <div
+      <motion.div
         ref={tiltRef}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
+        whileHover={{ scale: 1.02 }}
+        transition={{ type: "spring", stiffness: 400, damping: 30 }}
         className={cn(
           "group relative overflow-hidden rounded-2xl bg-card text-card-foreground",
           "border border-border/70 p-5 sm:p-6",
@@ -268,7 +272,7 @@ function QuestionCardImpl({ question }: Props) {
             </motion.div>
           ) : null}
         </AnimatePresence>
-      </div>
+      </motion.div>
     </motion.article>
   );
 }
