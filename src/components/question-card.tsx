@@ -175,7 +175,7 @@ function QuestionCardImpl({ question }: Props) {
               )}
             >
               <span aria-hidden>💬</span>
-              <span>{expanded ? "收起" : "回答"}</span>
+              <span>{expanded ? "收起" : "REPLY"}</span>
               <motion.span
                 aria-hidden
                 animate={{ rotate: expanded ? 180 : 0 }}
